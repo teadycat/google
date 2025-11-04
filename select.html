@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>테마 선택</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style type="text/tailwindcss">
+    @layer base {
+      body {
+        font-family: 'Noto Sans KR', sans-serif;
+      }
+    }
+    </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#FF7F50", // Coral Orange
+          },
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+<div class="fixed inset-0 flex items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white shadow-lg flex flex-col">
+        <h1 class="text-center text-2xl font-bold text-primary pt-6 pb-4">
+            테마 선택
+        </h1>
+        <div class="flex flex-col gap-4 px-4">
+            
+            <!-- 1. 블랙 화이트 테마 (잠금 상태) -->
+            <!-- 이 테마는 10개 빙고 달성 시 해제된다는 가정 하에 비활성화 상태로 유지합니다. -->
+            <div class="relative flex items-center gap-4 rounded-xl border border-gray-200 p-4 bg-gray-50 opacity-50 cursor-not-allowed" 
+                 data-theme="dark" id="theme-dark">
+                <div class="grid h-16 w-16 grid-cols-3 gap-1 rounded-lg border border-gray-200 bg-white p-1 shrink-0">
+                    <div class="h-full w-full rounded-sm bg-black"></div>
+                    <div class="h-full w-full rounded-sm bg-gray-300"></div>
+                    <div class="h-full w-full rounded-sm bg-black"></div>
+                    <div class="h-full w-full rounded-sm bg-gray-300"></div>
+                    <div class="h-full w-full rounded-sm bg-black"></div>
+                    <div class="h-full w-full rounded-sm bg-gray-300"></div>
+                    <div class="h-full w-full rounded-sm bg-black"></div>
+                    <div class="h-full w-full rounded-sm bg-gray-300"></div>
+                    <div class="h-full w-full rounded-sm bg-black"></div>
+                </div>
+                <div class="flex flex-col grow">
+                    <p class="text-base font-bold text-gray-800">블랙 화이트</p>
+                    <p class="mt-1 text-sm font-normal text-gray-500">빙고 10개 달성 시 해제</p>
+                </div>
+                <div class="flex h-6 w-6 items-center justify-center">
+                    <span class="material-symbols-outlined text-2xl text-gray-500">lock</span>
+                </div>
+                <!-- 실제 라디오 버튼은 숨기고 비활성화 (선택 불가) -->
+                <input class="hidden" name="theme_selection" type="radio" value="dark" id="radio-dark" disabled/>
+            </div>
+
+            <!-- 2. 컬러 테마 (기본, 선택 가능) -->
+            <label class="flex items-center gap-4 rounded-xl border border-gray-200 p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/10 cursor-pointer" 
+                   for="radio-light" data-theme="light" id="theme-light">
+                <div class="grid h-16 w-16 grid-cols-3 gap-1 rounded-lg border border-gray-200 bg-white p-1 shrink-0">
+                    <div class="h-full w-full rounded-sm bg-red-400"></div>
+                    <div class="h-full w-full rounded-sm bg-blue-400"></div>
+                    <div class="h-full w-full rounded-sm bg-green-400"></div>
+                    <div class="h-full w-full rounded-sm bg-yellow-400"></div>
+                    <div class="h-full w-full rounded-sm bg-purple-400"></div>
+                    <div class="h-full w-full rounded-sm bg-orange-400"></div>
+                    <div class="h-full w-full rounded-sm bg-teal-400"></div>
+                    <div class="h-full w-full rounded-sm bg-pink-400"></div>
+                    <div class="h-full w-full rounded-sm bg-indigo-400"></div>
+                </div>
+                <div class="flex flex-col grow">
+                    <p class="text-base font-bold text-gray-800">컬러</p>
+                </div>
+                <input checked class="h-5 w-5 border-2 border-gray-300 bg-transparent text-primary focus:ring-primary checked:border-primary focus:ring-offset-0" 
+                       name="theme_selection" type="radio" value="light" id="radio-light"/>
+            </label>
+        </div>
+
+        <div class="px-4 py-4 mt-2">
+            <button class="flex h-12 w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-primary px-5 text-base font-bold text-white hover:bg-primary/90 transition"
+                    onclick="applyThemeAndRedirect()">
+                <span class="truncate">확인</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // 이전에 저장된 테마를 불러와 기본으로 설정합니다.
+        const savedTheme = localStorage.getItem('bingo_app_theme') || 'light';
+        const radioToSelect = document.getElementById(`radio-${savedTheme}`);
+        if (radioToSelect && !radioToSelect.disabled) {
+            radioToSelect.checked = true;
+        }
+    });
+
+    /**
+     * 선택된 테마를 저장하고 first.html로 이동합니다.
+     */
+    function applyThemeAndRedirect() {
+        const selectedRadio = document.querySelector('input[name="theme_selection"]:checked');
+        
+        // 선택된 라디오 버튼이 있는지 확인
+        if (!selectedRadio) {
+            console.error("No theme selected.");
+            return;
+        }
+
+        const selectedTheme = selectedRadio.value;
+        
+        // 1. 테마 저장 (light 또는 dark)
+        localStorage.setItem('bingo_app_theme', selectedTheme);
+        
+        // 2. first.html로 이동
+        window.location.href = 'main.html';
+    }
+</script>
+</body>
+</html>
